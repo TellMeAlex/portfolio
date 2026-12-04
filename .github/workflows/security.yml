@@ -12,6 +12,7 @@ on:
   pull_request:
     paths:
       - 'package*.json'
+      - '.github/workflows/security.yml'
       - 'src/**'
       - 'Dockerfile'
 
@@ -93,12 +94,14 @@ jobs:
         with:
           fetch-depth: 0
 
+      # No base/head: the action picks the range from the event (the pushed
+      # commits on push, base..head on pull requests, the whole branch on the
+      # schedule). With base: main and head: HEAD both are the same commit on
+      # main and the action exits with an error.
       - name: Run TruffleHog
         uses: trufflesecurity/trufflehog@main
         with:
           path: ./
-          base: main
-          head: HEAD
           extra_args: --debug --only-verified
 
   # License compliance
